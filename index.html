@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Secure Message Console</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&family=Fira+Code:wght@400;600&display=swap" rel="stylesheet">
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Fira Code', monospace;
+    background: linear-gradient(135deg, #e8d5f2 0%, #ffd4e5 25%, #d4f1f4 50%, #ffe5d9 75%, #e8d5f2 100%);
+    background-size: 400% 400%;
+    background-attachment: fixed;
+    animation: gradientShift 15s ease infinite;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+    position: relative;
+    overflow-x: hidden;
+    overflow-y: auto;
+}
+
+@keyframes gradientShift {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+/* Floating pixel decorations */
+body::before {
+    content: "";
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background-image: 
+        radial-gradient(circle, #ff9ec8 2px, transparent 2px),
+        radial-gradient(circle, #b8e6ff 2px, transparent 2px),
+        radial-gradient(circle, #ffd4a3 2px, transparent 2px),
+        radial-gradient(circle, #d4b5ff 2px, transparent 2px);
+    background-size: 80px 80px, 120px 120px, 100px 100px, 90px 90px;
+    background-position: 0 0, 40px 40px, 20px 60px, 60px 20px;
+    opacity: 0.3;
+    animation: pixelFloat 20s linear infinite;
+    pointer-events: none;
+}
+
+@keyframes pixelFloat {
+    0% { transform: translateY(0); }
+    100% { transform: translateY(-100px); }
+}
+
+.container {
+    max-width: 700px;
+    width: 100%;
+    padding: 40px;
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(20px);
+    border-radius: 24px;
+    box-shadow: 
+        0 20px 60px rgba(255, 182, 193, 0.4),
+        0 0 0 4px rgba(255, 255, 255, 0.5),
+        inset 0 0 30px rgba(255, 255, 255, 0.5);
+    border: 4px solid #ffc8dd;
+    position: relative;
+    animation: containerFloat 6s ease-in-out infinite;
+    margin: auto;
+}
+
+@keyframes containerFloat {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-10px); }
+}
+
+/* Pixel corners */
+.container::before,
+.container::after {
+    content: "◢";
+    position: absolute;
+    font-size: 30px;
+    color: #ffb3d9;
+    font-family: 'Press Start 2P', cursive;
+}
+
+.container::before {
+    top: 10px;
+    left: 10px;
+}
+
+.container::after {
+    bottom: 10px;
+    right: 10px;
+    content: "◣";
+}
+
+h1 {
+    font-family: 'Press Start 2P', cursive;
+    text-align: center;
+    font-size: 28px;
+    color: #ff6b9d;
+    text-shadow: 
+        3px 3px 0 #ffc8dd,
+        6px 6px 0 #d4f1f4;
+    margin-bottom: 8px;
+    letter-spacing: 2px;
+    animation: titleGlitch 3s ease-in-out infinite;
+}
+
+@keyframes titleGlitch {
+    0%, 90%, 100% { transform: translate(0, 0); }
+    92% { transform: translate(-2px, 2px); }
+    94% { transform: translate(2px, -2px); }
+}
+
+.credit {
+    font-family: 'VT323', monospace;
+    text-align: center;
+    color: #a890d3;
+    font-size: 22px;
+    letter-spacing: 3px;
+    margin-bottom: 30px;
+    text-shadow: 1px 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+.credit::before {
+    content: "★ ";
+    color: #ffb5e8;
+}
+
+.credit::after {
+    content: " ★";
+    color: #ffb5e8;
+}
+
+.mode {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+    padding: 12px;
+    background: rgba(255, 240, 245, 0.6);
+    border-radius: 12px;
+    border: 3px dashed #ffc8dd;
+}
+
+.mode span {
+    font-family: 'Press Start 2P', cursive;
+    font-size: 12px;
+    color: #ff85b3;
+    letter-spacing: 2px;
+}
+
+.mode button {
+    flex: 1;
+    padding: 14px;
+    border: 3px solid #ffc8dd;
+    background: linear-gradient(135deg, #fff0f5 0%, #ffe5f0 100%);
+    color: #ff6b9d;
+    cursor: pointer;
+    font-weight: 600;
+    font-family: 'Fira Code', monospace;
+    font-size: 14px;
+    border-radius: 10px;
+    transition: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    position: relative;
+    box-shadow: 0 4px 0 #ffb3d9;
+}
+
+.mode button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 0 #ffb3d9;
+}
+
+.mode button:active {
+    transform: translateY(2px);
+    box-shadow: 0 2px 0 #ffb3d9;
+}
+
+.mode button.active {
+    background: linear-gradient(135deg, #ff9ec8 0%, #ffb5d5 100%);
+    color: #fff;
+    box-shadow: 
+        0 4px 0 #ff7bb3,
+        0 0 20px rgba(255, 158, 200, 0.6);
+    animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+}
+
+label {
+    display: block;
+    font-family: 'Press Start 2P', cursive;
+    font-size: 11px;
+    color: #ff85b3;
+    margin-bottom: 8px;
+    letter-spacing: 1px;
+    text-shadow: 1px 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+label::before {
+    content: "▸ ";
+    color: #b8a9ff;
+}
+
+textarea, input {
+    width: 100%;
+    padding: 16px;
+    margin-bottom: 20px;
+    border-radius: 12px;
+    border: 3px solid #d4b5ff;
+    background: rgba(255, 250, 253, 0.9);
+    color: #8b5a9f;
+    font-size: 16px;
+    font-family: 'Fira Code', monospace;
+    transition: all 0.3s ease;
+    box-shadow: 
+        inset 0 2px 8px rgba(180, 140, 210, 0.2),
+        0 4px 0 #e5d0ff;
+}
+
+textarea {
+    height: 140px;
+    resize: vertical;
+}
+
+textarea:focus, input:focus {
+    outline: none;
+    border-color: #ff9ec8;
+    box-shadow: 
+        inset 0 2px 8px rgba(255, 158, 200, 0.3),
+        0 0 20px rgba(255, 158, 200, 0.4),
+        0 4px 0 #ffc8dd;
+    transform: translateY(-2px);
+}
+
+textarea::placeholder, input::placeholder {
+    color: #d4b5ff;
+    opacity: 0.7;
+}
+
+.action-btn {
+    width: 100%;
+    padding: 18px;
+    border: 4px solid #ff9ec8;
+    background: linear-gradient(135deg, #ffb5d5 0%, #ffc8dd 100%);
+    color: #fff;
+    font-size: 18px;
+    font-family: 'Press Start 2P', cursive;
+    cursor: pointer;
+    margin-bottom: 25px;
+    border-radius: 12px;
+    transition: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    box-shadow: 
+        0 6px 0 #ff7bb3,
+        0 8px 20px rgba(255, 158, 200, 0.4);
+    position: relative;
+    overflow: hidden;
+}
+
+.action-btn::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.5), transparent);
+    transition: left 0.5s;
+}
+
+.action-btn:hover::before {
+    left: 100%;
+}
+
+.action-btn:hover {
+    transform: translateY(-4px);
+    box-shadow: 
+        0 10px 0 #ff7bb3,
+        0 12px 30px rgba(255, 158, 200, 0.6);
+}
+
+.action-btn:active {
+    transform: translateY(2px);
+    box-shadow: 
+        0 2px 0 #ff7bb3,
+        0 4px 10px rgba(255, 158, 200, 0.4);
+}
+
+.output-label {
+    font-family: 'Press Start 2P', cursive;
+    letter-spacing: 2px;
+    font-weight: bold;
+    color: #a890d3;
+    font-size: 11px;
+    margin-bottom: 8px;
+    display: block;
+}
+
+.output-label::before {
+    content: "◆ ";
+    color: #ffb5e8;
+}
+
+.output-box {
+    background: linear-gradient(135deg, #f5f0ff 0%, #fff0f9 100%);
+    color: #8b5a9f;
+    border: 3px solid #d4b5ff;
+    box-shadow: 
+        inset 0 0 30px rgba(212, 181, 255, 0.3),
+        0 4px 0 #e5d0ff,
+        0 8px 25px rgba(168, 144, 211, 0.4);
+    font-weight: 600;
+    animation: outputGlow 2s ease-in-out infinite;
+}
+
+@keyframes outputGlow {
+    0%, 100% { box-shadow: 
+        inset 0 0 30px rgba(212, 181, 255, 0.3),
+        0 4px 0 #e5d0ff,
+        0 8px 25px rgba(168, 144, 211, 0.4);
+    }
+    50% { box-shadow: 
+        inset 0 0 30px rgba(255, 182, 193, 0.4),
+        0 4px 0 #ffc8dd,
+        0 8px 30px rgba(255, 158, 200, 0.5);
+    }
+}
+
+.output-box:focus {
+    outline: none;
+    border-color: #ffb5e8;
+    box-shadow: 
+        inset 0 0 40px rgba(255, 181, 232, 0.4),
+        0 0 30px rgba(255, 181, 232, 0.6),
+        0 4px 0 #ffc8dd;
+}
+
+/* Retro scanlines effect */
+.container::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: repeating-linear-gradient(
+        0deg,
+        rgba(255, 255, 255, 0.03) 0px,
+        rgba(255, 255, 255, 0.03) 1px,
+        transparent 1px,
+        transparent 2px
+    );
+    pointer-events: none;
+    z-index: 10;
+}
+
+/* Mobile responsiveness */
+@media (max-width: 600px) {
+    body {
+        padding: 20px 15px;
+    }
+    
+    .container {
+        padding: 25px;
+        margin: 0 auto;
+    }
+    
+    h1 {
+        font-size: 18px;
+    }
+    
+    .mode {
+        flex-direction: column;
+    }
+    
+    .mode span {
+        font-size: 10px;
+    }
+    
+    label {
+        font-size: 9px;
+    }
+    
+    .action-btn {
+        font-size: 14px;
+    }
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h1>SECURE CIPHER</h1>
+    <p class="credit">By: Eunilyn Carman</p>
+
+    <div class="mode">
+        <span>MODE:</span>
+        <button id="encryptMode" class="active" onclick="setMode('encrypt')">ENCRYPT</button>
+        <button id="decryptMode" onclick="setMode('decrypt')">DECRYPT</button>
+    </div>
+
+    <label>INPUT TEXT</label>
+    <textarea id="inputText" placeholder="Enter your message here..."></textarea>
+
+    <label>KEYWORD</label>
+    <input type="password" id="password" placeholder="e.g. SECRET">
+
+    <button class="action-btn" onclick="processText()">→ PROCESS</button>
+
+    <label class="output-label">OUTPUT</label>
+    <textarea id="outputText" class="output-box" placeholder="Result appears here..."></textarea>
+</div>
+
+<script>
+let mode = "encrypt";
+
+function setMode(selected) {
+    mode = selected;
+    document.getElementById("encryptMode").classList.remove("active");
+    document.getElementById("decryptMode").classList.remove("active");
+
+    if (selected === "encrypt") {
+        document.getElementById("encryptMode").classList.add("active");
+    } else {
+        document.getElementById("decryptMode").classList.add("active");
+    }
+}
+
+async function getKey(password) {
+    const enc = new TextEncoder();
+    const keyMaterial = await crypto.subtle.importKey(
+        "raw",
+        enc.encode(password),
+        "PBKDF2",
+        false,
+        ["deriveKey"]
+    );
+
+    return crypto.subtle.deriveKey(
+        {
+            name: "PBKDF2",
+            salt: enc.encode("materdei-secure"),
+            iterations: 100000,
+            hash: "SHA-256"
+        },
+        keyMaterial,
+        { name: "AES-GCM", length: 256 },
+        false,
+        ["encrypt", "decrypt"]
+    );
+}
+
+async function processText() {
+    const input = document.getElementById("inputText").value;
+    const password = document.getElementById("password").value;
+
+    if (!input || !password) {
+        alert("Enter text and keyword!");
+        return;
+    }
+
+    if (mode === "encrypt") {
+        encryptText(input, password);
+    } else {
+        decryptText(input, password);
+    }
+}
+
+async function encryptText(text, password) {
+    const key = await getKey(password);
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const encoded = new TextEncoder().encode(text);
+
+    const ciphertext = await crypto.subtle.encrypt(
+        { name: "AES-GCM", iv },
+        key,
+        encoded
+    );
+
+    const combined = new Uint8Array(iv.length + ciphertext.byteLength);
+    combined.set(iv);
+    combined.set(new Uint8Array(ciphertext), iv.length);
+
+    document.getElementById("outputText").value =
+        btoa(String.fromCharCode(...combined));
+}
+
+async function decryptText(data, password) {
+    try {
+        const key = await getKey(password);
+        const combined = Uint8Array.from(atob(data), c => c.charCodeAt(0));
+
+        const iv = combined.slice(0, 12);
+        const ciphertext = combined.slice(12);
+
+        const decrypted = await crypto.subtle.decrypt(
+            { name: "AES-GCM", iv },
+            key,
+            ciphertext
+        );
+
+        document.getElementById("outputText").value =
+            new TextDecoder().decode(decrypted);
+    } catch {
+        alert("Wrong keyword or corrupted message!");
+    }
+}
+</script>
+</body>
+</html>
